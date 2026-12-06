@@ -21,7 +21,7 @@ hl.on(
 
     -- Applications start on silent workspaces so login does not steal focus.
     hl.exec_cmd(
-      'zen',
+      'firefox',
       {
         workspace = '2 silent',
       }

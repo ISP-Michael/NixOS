@@ -9,7 +9,7 @@
     stateVersion = "26.05";
     homeDirectory = identity.home;
     sessionVariables = {
-      BROWSER = "zen";
+      BROWSER = "firefox";
       EDITOR = "nvim";
       SUDO_EDITOR = "nvim";
       VISUAL = "nvim";
