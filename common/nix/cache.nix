@@ -1,21 +1,25 @@
 {
+  lib,
+  ...
+}:
+{
   nix = {
     settings = {
-      # Fastly/cache.nixos.org периодически отдаёт 502/503, а с VPN рвутся
-      # долгие NAR-загрузки. Не долбим кэш 16 параллельными запросами:
-      # меньше соединений, больше попыток, быстрее отрицательный TTL.
+      # 06.12.2026: большой апдейт с 7 substituters × 3498 narinfo и 4
+      # соединениями дал 1252 таймаута за 8 минут и ноль скачанных путей:
+      # запросы стояли в очереди дольше 5 с. С одним кэшем и 16 соединениями
+      # тот же closure скачался без единого таймаута. Лишние cachix-кэши
+      # (chaotic, hyprland) убраны — они не используются и только добавляли
+      # 404-запросы. 16 соединений — это не «долбить», а не стоять в очереди.
       http2 = false;
       download-attempts = 8;
-      http-connections = 4;
-      narinfo-cache-negative-ttl = 300;
+      http-connections = 16;
+      narinfo-cache-negative-ttl = 1800;
       stalled-download-timeout = 60;
-      extra-substituters = [
-        "https://noctalia.cachix.org"
-      ];
-      extra-trusted-public-keys = [
-        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-      ];
-      substituters = [
+      # mkForce, иначе NixOS-модуль добавит свой "https://cache.nixos.org/"
+      # (mkAfter) и официальный кэш будет в списке дважды — удвоенная очередь
+      # narinfo. Список теперь ровно такой, как здесь.
+      substituters = lib.mkForce [
         "https://cache.nixos.org"
         # Зеркало cache.nixos.org с тем же ключом (проверено: narinfo и Sig
         # совпадают). Русский IP, но по скорости здесь медленнее официального;
@@ -24,20 +28,18 @@
         # snix отдаёт NAR без сжатия; priority=100 делает его запасным,
         # а не основным (у самого snix в nix-cache-info priority=39).
         "https://nixos.snix.store?priority=100"
-        "https://chaotic-nyx.cachix.org"
-        "https://hyprland.cachix.org"
         "https://freesmlauncher.cachix.org"
+        "https://noctalia.cachix.org"
       ];
       trusted-substituters = [
         "https://nixos.snix.store"
-        "https://hyprland.cachix.org"
         "https://freesmlauncher.cachix.org"
+        "https://noctalia.cachix.org"
       ];
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "chaotic-nyx.cachix.org-1:HfnXSw4pj95iI/n17rIDy40agHj12WfF+Gqk6SonIT8="
-        "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
         "freesmlauncher.cachix.org-1:Jcp5Q9wiLL+EDv8Mh7c6L9xGk+lXr7/otpKxMOuBuDs="
+        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       ];
       trusted-users = [
         "root"
