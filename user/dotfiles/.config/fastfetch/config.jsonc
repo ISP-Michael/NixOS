@@ -10,8 +10,8 @@
     },
     "brightColor": false,
     "color": {
-      "keys": "38;2;108;112;134",
-      "separator": "38;2;108;112;134"
+      "keys": "38;5;4",
+      "separator": "38;5;8"
     }
   },
   "modules": [
@@ -19,9 +19,9 @@
       "type": "title",
       "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}",
       "color": {
-        "user": "38;2;137;180;250",
-        "at": "38;2;108;112;134",
-        "host": "38;2;205;214;244"
+        "user": "38;5;4",
+        "at": "38;5;8",
+        "host": "38;5;6"
       }
     },
     {

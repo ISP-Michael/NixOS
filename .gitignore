@@ -12,6 +12,7 @@ host/services/mihomo.yaml
 user/dotfiles/.config/yazi/flavors/noctalia.yazi/
 user/dotfiles/.config/tmux/themes/noctalia.conf
 user/dotfiles/.config/kitty/themes/noctalia.conf
+user/dotfiles/.config/lsd/colors.yaml
 
 # Generated and backup files
 .zcompdump

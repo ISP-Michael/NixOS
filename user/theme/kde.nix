@@ -12,8 +12,12 @@ let
     mode="$(noctalia msg theme-mode-get 2>/dev/null | head -1 || true)"
     if [[ "$mode" == "light" ]]; then
       icon_theme="Nordzy-purple"
+      gtk_theme="adw-gtk3"
+      color_scheme="prefer-light"
     else
       icon_theme="Nordzy-purple-dark"
+      gtk_theme="adw-gtk3-dark"
+      color_scheme="prefer-dark"
     fi
 
     # Noctalia writes only the colour sections. These keys are deliberately
@@ -36,6 +40,8 @@ let
 
     if command -v gsettings >/dev/null 2>&1; then
       gsettings set org.gnome.desktop.interface icon-theme "$icon_theme" 2>/dev/null || true
+      gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme" 2>/dev/null || true
+      gsettings set org.gnome.desktop.interface color-scheme "$color_scheme" 2>/dev/null || true
     fi
   '';
 in

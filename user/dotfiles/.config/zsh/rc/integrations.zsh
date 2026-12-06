@@ -13,6 +13,26 @@
 
   [[ -r $dir/fzf.zsh ]] && source "$dir/fzf.zsh"
   [[ -r $dir/zoxide.zsh ]] && source "$dir/zoxide.zsh"
+
+  local fzf_theme=${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh
+  [[ -r $fzf_theme ]] && source "$fzf_theme"
+
+  local bat_theme=${XDG_CONFIG_HOME:-$HOME/.config}/bat/themes/noctalia.tmTheme
+  [[ -r $bat_theme ]] && export BAT_THEME=GitHub
+}
+
+# Built-in bat themes are more reliable than a generated theme that can be
+# stale: GitHub is neutral-light, Dracula is readable on the dark palette.
+bat() {
+  local mode
+  mode="$(noctalia msg theme-mode-get 2>/dev/null | head -1)"
+  if [[ "$mode" == "light" ]]; then
+    export BAT_THEME=GitHub
+  else
+    export BAT_THEME=Dracula
+  fi
+
+  command bat "$@"
 }
 
 if [[ -n ${TMUX:-} ]]; then

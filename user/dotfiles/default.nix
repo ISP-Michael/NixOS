@@ -10,6 +10,7 @@ let
     "nvim"
     "kitty"
     "fastfetch"
+    "lsd"
     "tmux"
     "zsh"
     "yazi"

@@ -177,5 +177,3 @@ vim.keymap.set(
     desc = 'Grep project (fzf)'
   }
 )
-
-return M

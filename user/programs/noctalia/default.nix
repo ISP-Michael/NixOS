@@ -37,6 +37,9 @@
               "yazi"
               "tmux"
               "starship"
+              "bat"
+              "lsd"
+              "fzf"
             ];
             user = {
               kcolorscheme = {
