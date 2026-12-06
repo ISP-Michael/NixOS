@@ -27,10 +27,15 @@
               prev.installShellFiles
             ];
             passthru.provides.setupHook = true;
-          } (prev.writeText "sphinx-hook.sh" (lib.replaceStrings
-            [ "eval \"__sphinxBuilders=($sphinxBuilders)\"" ]
-            [ "eval \"__sphinxBuilders=(\${sphinxBuilders[*]})\"" ]
-            (builtins.readFile "${hook}/nix-support/setup-hook")));
+          }
+          (
+            prev.writeText "sphinx-hook.sh" (
+              lib.replaceStrings
+              [ "eval \"__sphinxBuilders=($sphinxBuilders)\"" ]
+              [ "eval \"__sphinxBuilders=(\${sphinxBuilders[*]})\"" ]
+              (builtins.readFile "${hook}/nix-support/setup-hook")
+            )
+          );
       in
       {
         python3Packages = prev.python3Packages.overrideScope (self: super: {

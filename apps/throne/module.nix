@@ -29,51 +29,59 @@ in
     # выставлен QT_STYLE_OVERRIDE=kvantum. Поэтому стиль не навязываем, но
     # разрешаем встроенному GTK3-плагину взять палитру и шрифты из GTK
     # (тема Noctalia). Тема Throne должна быть "System" в configs.json.
-    (pkgs.writeShellScriptBin "throne" ''
-      ${throneGuard}
-      exec env -u QT_STYLE_OVERRIDE QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM=xcb NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib ${optBinPath}/Throne -appdata "$@"
-    '')
-    (pkgs.writeShellScriptBin "Throne" ''
-      ${throneGuard}
-      exec env -u QT_STYLE_OVERRIDE QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM=xcb NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib ${optBinPath}/Throne -appdata "$@"
-    '')
-    (pkgs.makeDesktopItem {
-      name = "throne";
-      desktopName = "Throne";
-      exec = "Throne";
-      icon = "/opt/Throne/Throne.png";
-      comment = "Qt based cross-platform GUI proxy configuration manager";
-      terminal = false;
-      categories = [
-        "Network"
-      ];
-    })
+    (
+      pkgs.writeShellScriptBin "throne" ''
+        ${throneGuard}
+        exec env -u QT_STYLE_OVERRIDE QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM=xcb NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib ${optBinPath}/Throne -appdata "$@"
+      ''
+    )
+    (
+      pkgs.writeShellScriptBin "Throne" ''
+        ${throneGuard}
+        exec env -u QT_STYLE_OVERRIDE QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM=xcb NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib ${optBinPath}/Throne -appdata "$@"
+      ''
+    )
+    (
+      pkgs.makeDesktopItem {
+        name = "throne";
+        desktopName = "Throne";
+        exec = "Throne";
+        icon = "/opt/Throne/Throne.png";
+        comment = "Qt based cross-platform GUI proxy configuration manager";
+        terminal = false;
+        categories = [
+          "Network"
+        ];
+      }
+    )
   ];
 
   # Polkit: разрешить ThroneCore (с cap_net_admin) настраивать DNS
   # через systemd-resolved без пароля. Тот же трюк, что в nixpkgs-модуле.
   security.polkit.extraConfig = lib.mkAfter ''
-    polkit.addRule(function(action, subject) {
-      const allowedActionIds = [
-        "org.freedesktop.resolve1.revert",
-        "org.freedesktop.resolve1.set-domains",
-        "org.freedesktop.resolve1.set-default-route",
-        "org.freedesktop.resolve1.set-dns-servers"
-      ];
+    polkit.addRule(
+      function(action, subject) {
+        const allowedActionIds = [
+          "org.freedesktop.resolve1.revert",
+          "org.freedesktop.resolve1.set-domains",
+          "org.freedesktop.resolve1.set-default-route",
+          "org.freedesktop.resolve1.set-dns-servers"
+        ];
 
-      if (allowedActionIds.indexOf(action.id) !== -1) {
-        try {
-          var parentPid = polkit.spawn(["${lib.getExe' pkgs.procps "ps"}", "-o", "ppid=", subject.pid]).trim();
-          var parentCap = polkit.spawn(["${lib.getExe' pkgs.libcap "getpcaps"}", parentPid]).trim();
-          if (parentCap.includes("cap_net_admin") && parentCap.includes("cap_net_raw")) {
-            return polkit.Result.YES;
-          } else {
+        if (allowedActionIds.indexOf(action.id) !== -1) {
+          try {
+            var parentPid = polkit.spawn(["${lib.getExe' pkgs.procps "ps"}", "-o", "ppid=", subject.pid]).trim();
+            var parentCap = polkit.spawn(["${lib.getExe' pkgs.libcap "getpcaps"}", parentPid]).trim();
+            if (parentCap.includes("cap_net_admin") && parentCap.includes("cap_net_raw")) {
+              return polkit.Result.YES;
+            } else {
+              return polkit.Result.NOT_HANDLED;
+            }
+          } catch (e) {
             return polkit.Result.NOT_HANDLED;
           }
-        } catch (e) {
-          return polkit.Result.NOT_HANDLED;
         }
       }
-    })
+    )
   '';
 }

@@ -1,6 +1,10 @@
 # Happ module for the live ISO. Derived from MrShitFox/happ-nixos (GPL-3.0).
-{ config, pkgs, lib, ... }:
-
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   inherit (lib) mkIf mkEnableOption mkOption types stringAfter;
   cfg = config.services.happ;
@@ -11,7 +15,12 @@ in
 
     package = mkOption {
       type = types.package;
-      default = pkgs.callPackage ./package.nix { inherit (cfg) forceXwayland forceSoftwareRendering; };
+      default = pkgs.callPackage ./package.nix {
+        inherit
+          (cfg)
+          forceXwayland
+          forceSoftwareRendering;
+      };
       defaultText = "pkgs.callPackage ./package.nix { }";
       description = "The Happ package to use.";
     };
@@ -117,7 +126,12 @@ in
         cfg.package
       ];
 
-      path = with pkgs; [ iproute2 iptables procps net-tools ];
+      path = with pkgs; [
+        iproute2
+        iptables
+        procps
+        net-tools
+      ];
 
       serviceConfig = {
         Type = "simple";

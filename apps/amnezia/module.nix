@@ -63,24 +63,28 @@ in
     environment.systemPackages = [
       pkgs.iproute2
       pkgs.iptables
-      (pkgs.writeShellScriptBin "amnezia-vpn" ''
-        if [ ! -x /opt/AmneziaVPN/bin/AmneziaVPN ]; then
-          echo "AmneziaVPN не установлен: нет /opt/AmneziaVPN/bin/AmneziaVPN" >&2
-          exit 1
-        fi
-        exec env NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib /opt/AmneziaVPN/bin/AmneziaVPN "$@"
-      '')
-      (pkgs.makeDesktopItem {
-        name = "AmneziaVPN";
-        desktopName = "AmneziaVPN";
-        exec = "amnezia-vpn";
-        icon = "/opt/AmneziaVPN/AmneziaVPN.png";
-        comment = "AmneziaVPN client";
-        terminal = false;
-        categories = [
-          "Network"
-        ];
-      })
+      (
+        pkgs.writeShellScriptBin "amnezia-vpn" ''
+          if [ ! -x /opt/AmneziaVPN/bin/AmneziaVPN ]; then
+            echo "AmneziaVPN не установлен: нет /opt/AmneziaVPN/bin/AmneziaVPN" >&2
+            exit 1
+          fi
+          exec env NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib /opt/AmneziaVPN/bin/AmneziaVPN "$@"
+        ''
+      )
+      (
+        pkgs.makeDesktopItem {
+          name = "AmneziaVPN";
+          desktopName = "AmneziaVPN";
+          exec = "amnezia-vpn";
+          icon = "/opt/AmneziaVPN/AmneziaVPN.png";
+          comment = "AmneziaVPN client";
+          terminal = false;
+          categories = [
+            "Network"
+          ];
+        }
+      )
     ];
 
     networking.firewall.trustedInterfaces = [

@@ -9,24 +9,28 @@
   environment.systemPackages = [
     pkgs.net-tools
     pkgs.lsb-release
-    (pkgs.writeShellScriptBin "happ" ''
-      if [ ! -x /opt/happ/bin/Happ ]; then
-        echo "Happ не установлен: нет /opt/happ/bin/Happ" >&2
-        exit 1
-      fi
-      exec /opt/happ/bin/Happ "$@"
-    '')
-    (pkgs.makeDesktopItem {
-      name = "happ";
-      desktopName = "Happ";
-      exec = "/opt/happ/bin/Happ %f";
-      icon = "/opt/happ/happ.png";
-      comment = "Happ proxy client (VLESS/VMess/Trojan/Shadowsocks)";
-      terminal = false;
-      categories = [
-        "Utility"
-      ];
-    })
+    (
+      pkgs.writeShellScriptBin "happ" ''
+        if [ ! -x /opt/happ/bin/Happ ]; then
+          echo "Happ не установлен: нет /opt/happ/bin/Happ" >&2
+          exit 1
+        fi
+        exec /opt/happ/bin/Happ "$@"
+      ''
+    )
+    (
+      pkgs.makeDesktopItem {
+        name = "happ";
+        desktopName = "Happ";
+        exec = "/opt/happ/bin/Happ %f";
+        icon = "/opt/happ/happ.png";
+        comment = "Happ proxy client (VLESS/VMess/Trojan/Shadowsocks)";
+        terminal = false;
+        categories = [
+          "Utility"
+        ];
+      }
+    )
   ];
 
   # HWID Happ читает из /var/lib/dbus/machine-id; dbus-broker его не создаёт.

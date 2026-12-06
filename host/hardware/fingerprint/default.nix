@@ -2,58 +2,59 @@
   pkgs,
   ...
 }:
-
 let
   # Открытый драйвер Goodix GF511 (USB 27c6:5110) — единственный рабочий
   # вариант для этого сенсора: апстрим его не поддерживает, TOD-драйвер
   # (libfprint-2-tod1-goodix) знает только семейство 53xc.
   # Форк buxel/libfprint, ветка goodixtls-upstream-mr (rev 8c36740).
   # Сборка по инструкции проекта: добавляется gnutls (TLS-PSK с сенсором).
-  libfprint-goodixtls = pkgs.libfprint.overrideAttrs (prev: {
-    pname = "libfprint-goodixtls";
+  libfprint-goodixtls = pkgs.libfprint.overrideAttrs (
+    prev: {
+      pname = "libfprint-goodixtls";
 
-    src = pkgs.fetchFromGitHub {
-      owner = "buxel";
-      repo = "libfprint";
-      rev = "8c3674092ed29bfc6bf0fcf73b24fd821393508c";
-      hash = "sha256-Rygz4tjdQnd0qhxm0NTiHip7gp5qPhFEPXN93oJY7kU=";
-    };
+      src = pkgs.fetchFromGitHub {
+        owner = "buxel";
+        repo = "libfprint";
+        rev = "8c3674092ed29bfc6bf0fcf73b24fd821393508c";
+        hash = "sha256-Rygz4tjdQnd0qhxm0NTiHip7gp5qPhFEPXN93oJY7kU=";
+      };
 
-    # Два патча из PR сообщества к форку:
-    # 1) стоп бесконечного цикла чтения при потере USB-устройства
-    #    (после сна драйвер раньше крутил 100% CPU и залипал);
-    # 2) корректная отмена команды и вызов callback при ошибке
-    #    TLS-рукопожатия (иначе verify навсегда остаётся «в процессе»).
-    # Плюс локальное понижение порога ключевых точек 25→20: на этом сенсоре
-    # сканы часто дают 20–24 точки и раньше отбраковывались до сравнения.
-    patches = (prev.patches or [ ]) ++ [
-      ./patches/pr1-adapted.diff
-      ./patches/pr3.diff
-      ./patches/keypoints-20.diff
-    ];
+      # Два патча из PR сообщества к форку:
+      # 1) стоп бесконечного цикла чтения при потере USB-устройства
+      #    (после сна драйвер раньше крутил 100% CPU и залипал);
+      # 2) корректная отмена команды и вызов callback при ошибке
+      #    TLS-рукопожатия (иначе verify навсегда остаётся «в процессе»).
+      # Плюс локальное понижение порога ключевых точек 25→20: на этом сенсоре
+      # сканы часто дают 20–24 точки и раньше отбраковывались до сравнения.
+      patches = (prev.patches or [ ]) ++ [
+        ./patches/pr1-adapted.diff
+        ./patches/pr3.diff
+        ./patches/keypoints-20.diff
+      ];
 
-    postPatch = ''
-      for f in \
-        tests/unittest_inspector.py \
-        tests/virtual-image.py \
-        tests/umockdev-test.py \
-        tests/test-generated-hwdb.sh; do
-        [ -e "$f" ] || continue
-        patchShebangs "$f"
-      done
-    '';
+      postPatch = ''
+        for f in \
+          tests/unittest_inspector.py \
+          tests/virtual-image.py \
+          tests/umockdev-test.py \
+          tests/test-generated-hwdb.sh; do
+          [ -e "$f" ] || continue
+          patchShebangs "$f"
+        done
+      '';
 
-    buildInputs = prev.buildInputs ++ [ pkgs.gnutls ];
+      buildInputs = prev.buildInputs ++ [ pkgs.gnutls ];
 
-    mesonFlags = prev.mesonFlags ++ [
-      "-Dc_args=-Wno-error=incompatible-pointer-types"
-      # Introspection не нужен (fprintd — C-приложение), а его тестовые
-      # скрипты падают на конфигурации meson в песочнице
-      "-Dintrospection=false"
-    ];
+      mesonFlags = prev.mesonFlags ++ [
+        "-Dc_args=-Wno-error=incompatible-pointer-types"
+        # Introspection не нужен (fprintd — C-приложение), а его тестовые
+        # скрипты падают на конфигурации meson в песочнице
+        "-Dintrospection=false"
+      ];
 
-    doInstallCheck = false;
-  });
+      doInstallCheck = false;
+    }
+  );
 
   fprintd-goodixtls = pkgs.fprintd.override { libfprint = libfprint-goodixtls; };
 in
