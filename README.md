@@ -24,7 +24,7 @@
 
 - **x86_64 UEFI.** ARM и NVIDIA не поддерживаются; для live-ISO Secure Boot
   нужно выключить (или зарегистрировать ключ Ventoy).
-- **NixOS 26.11** и `nix` с flakes. Хост проверен на 6 ГБ ОЗУ и AMD Vega 8.
+- **NixOS 27.05** и `nix` с flakes. Хост проверен на 6 ГБ ОЗУ и AMD Vega 8.
 - Для установки на другую машину нужен свой `host/hardware` и правка
   `diskDevice`; `MagicBook` — не универсальный профиль.
 

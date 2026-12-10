@@ -4,11 +4,11 @@
 }:
 pkgs.stdenv.mkDerivation {
   pname = "opencode";
-  version = "2.3.0";
+  version = "2.5.0";
 
   src = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.3.0.tgz";
-    hash = "sha512-8T3K8L6Nd4fSG5BSgofqhmIDQ1ZvzDZZ2J7bFVB9RK1d5Hjqh24IcxgbcwpgGKkdvItrayi4Rl+wrSmhl17FFg==";
+    url = "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.5.0.tgz";
+    hash = "sha512-YpDnfdoTHGqY0GIzcN5UC9FLSAuLq4TGW6thd53Eb3Q/XW2nwB3U7qxlitjxFHDdBi1qjpFGmDJhc7YOIsZpYw==";
   };
 
   nativeBuildInputs = [

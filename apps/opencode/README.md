@@ -9,7 +9,7 @@
   Обновление: `apps/opencode/update-desktop.sh` (правит версию и sha256),
   затем пересборка. CLI при этом остаётся самообновляемым — версии могут
   разойтись, но десктоп поднимает сервис из своего бандла и заменяет чужой.
-- ISO: `apps/opencode/package.nix` — pinned npm tarball 2.3.0.
+- ISO: `apps/opencode/package.nix` — pinned npm tarball 2.5.0.
 - Конфиг: `~/.config/opencode` из `user/dotfiles/.config/opencode`;
   секреты — `~/.local/share/opencode/auth.json`.
 - Проверка: `opencode --version`, `opencode auth list`.

@@ -7,7 +7,7 @@ Host ставит свежие версии официальными устан�
 
 - Host: `/opt/AmneziaVPN`; обновление — `sudo apps/amnezia/update.sh`.
   Скрипт делает backup и откат.
-- ISO: `apps/amnezia/package.nix` (5.1.0.6) + activation.
+- ISO: `apps/amnezia/package.nix` (5.1.1.10) + activation.
 - Сервис/обёртка: `apps/amnezia/module.nix`.
 - Конфиг: `~/.config/AmneziaVPN.ORG/AmneziaVPN.conf` (0600).
 - Проверка: `systemctl status AmneziaVPN`, `ip -br addr`, `ip route`.
@@ -15,7 +15,7 @@ Host ставит свежие версии официальными устан�
 ## Happ
 
 - Host: `/opt/happ`; обновление — `sudo apps/happ/update.sh`.
-- ISO: `apps/happ/iso-module.nix` (4.7.2).
+- ISO: `apps/happ/iso-module.nix` (4.8.17).
 - Host-интеграция: `apps/happ/module.nix`.
 - `~/.local/bin/happ` не должен перекрывать обёртку.
 - Проверка: `command -v happ`, `systemctl status happd`, `ip -br addr`.
@@ -31,7 +31,7 @@ Host ставит свежие версии официальными устан�
 
 - Host: `~/.opencode/bin/opencode`; обновление — `opencode-update.timer`
   (`apps/opencode/README.md`).
-- ISO: `apps/opencode/package.nix` (2.3.0).
+- ISO: `apps/opencode/package.nix` (2.5.0).
 - Конфиг: `~/.config/opencode`; авторизация — `opencode auth login`.
 - Проверка: `opencode --version`.
 

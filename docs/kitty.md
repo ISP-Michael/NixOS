@@ -1,7 +1,7 @@
 # kitty
 
 `~/.config/kitty/kitty.conf` is a hub with `include conf.d/*.conf`; kitty
-0.49.2. The split keeps palette, font, cursor, behavior and local keys
+0.51.1. The split keeps palette, font, cursor, behavior and local keys
 separate.
 
 ## Current options
