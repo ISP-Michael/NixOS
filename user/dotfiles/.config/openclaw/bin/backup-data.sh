@@ -44,11 +44,8 @@ paths=()
 for p in \
   .local/share/opencode/memory \
   .local/share/opencode/snapshot \
-  .openclaw/agents \
-  .openclaw/state \
-  .openclaw/workspace \
-  .openclaw/media \
-  .openclaw/openclaw.json
+  .config/opencode/opencode.jsonc \
+  .config/opencode/cli.json
 do
   [ -e "$p" ] && paths+=("$p")
 done
