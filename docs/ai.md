@@ -24,7 +24,7 @@
 | Вход Home Manager | `user/default.nix` |
 | Профили ISO | `iso/profiles.nix` + `iso/profile-data.nix` |
 | Пакеты ISO | `iso/profiles.nix` |
-| OpenCode 2.3.0 (ISO) | `apps/opencode/package.nix` |
+| OpenCode 2.5.0 (ISO) | `apps/opencode/package.nix` |
 | AmneziaVPN `.run` | `apps/amnezia/package.nix` + `apps/amnezia/module.nix` |
 | Happ | `apps/happ/module.nix` (host), `apps/happ/package.nix` + `iso-module.nix` (ISO) |
 | Прокси/ручные apps | `apps/*/update.sh` + `README.md` |

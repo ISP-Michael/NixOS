@@ -90,9 +90,9 @@ MagicBook (`/dev/nvme0n1`). Для другой машины нужен свой
 - Имя live-системы — `iso.hostName` (по умолчанию `nixos-live`).
 - В меню только **Firefox**. Chromium — обёртка `chromium` для Playwright MCP
   OpenCode, без desktop-файла.
-- В `work`/`custom`/`media`/`full`: OpenCode 2.3.0 (`apps/opencode/package.nix`),
-  AmneziaVPN 5.1.0.6 (`apps/amnezia/package.nix`, `.run` распаковывается в `/opt`),
-  Happ 4.7.2 (`apps/happ`), Node 26, Python 3, restic, sqlite,
+- В `work`/`custom`/`media`/`full`: OpenCode 2.5.0 (`apps/opencode/package.nix`),
+  AmneziaVPN 5.1.1.10 (`apps/amnezia/package.nix`, `.run` распаковывается в `/opt`),
+  Happ 4.8.17 (`apps/happ`), Node 26, Python 3, restic, sqlite,
   SearXNG из `apps/searxng/package.nix` (upstream master pinned) на `127.0.0.1:8888`.
 - Throne, Steam, Blender, Docker, виртуалки не включены.
 - SSH выключен: у live-пользователя пустой пароль, открытый порт не нужен.
