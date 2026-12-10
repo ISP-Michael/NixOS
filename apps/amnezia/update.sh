@@ -15,6 +15,7 @@ TMP="$(mktemp -d /tmp/amnezia-update.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
 echo "latest: $LATEST"
 curl -fL --max-time 300 -o "$TMP/AmneziaVPN.run" "$ASSET"
+chmod +x "$TMP/AmneziaVPN.run"
 sha256sum "$TMP/AmneziaVPN.run"
 
 systemctl stop AmneziaVPN 2>/dev/null || true

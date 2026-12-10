@@ -8,8 +8,8 @@ exec >>"$LOG" 2>&1
 echo "=== $(date -Is)"
 
 CURRENT="$("$HOME/.opencode/bin/opencode" --version | awk '{print $2}' | sed 's/^v//')"
-LATEST="$(curl -fsSL --max-time 20 'https://api.github.com/repos/anomalyco/opencode/tags?per_page=100' \
-  | python3 -c 'import json,sys; t=[x["name"] for x in json.load(sys.stdin) if x["name"].startswith("v2.")]; print(t[0][1:] if t else "")' \
+LATEST="$(curl -fsSL --max-time 20 'https://api.github.com/repos/anomalyco/opencode/releases/latest' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))' \
   2>/dev/null || true)"
 
 echo "current=$CURRENT latest=$LATEST"

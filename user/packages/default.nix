@@ -155,6 +155,7 @@
         obs-cmd
         obs-studio
         obsidian
+        (callPackage ./opencode-desktop.nix { })
         oxlint
         p7zip
         pamixer

@@ -15,9 +15,6 @@ hl.on(
         P.commands.wallpaper .. ' daemon'
       )
     end
-    hl.exec_cmd(
-      'openclaw gateway run'
-    )
 
     -- Applications start on silent workspaces so login does not steal focus.
     hl.exec_cmd(
