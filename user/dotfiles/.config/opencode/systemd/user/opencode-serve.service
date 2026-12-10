@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenCode background service
+Documentation=https://opencode.ai/docs
+
+[Service]
+Type=simple
+WorkingDirectory=/home/Michael
+Environment=LANG=en_US.UTF-8
+ExecStart=/home/Michael/.opencode/bin/opencode serve --service
+Restart=on-failure
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=default.target
