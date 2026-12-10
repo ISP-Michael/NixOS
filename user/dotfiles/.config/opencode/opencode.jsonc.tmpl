@@ -15,25 +15,6 @@
   ],
   "websearch": {
     "provider": "searxng"
-  },
-  "mcp": {
-    "servers": {
-      "playwright": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "@playwright/mcp@latest",
-          "--browser",
-          "chromium",
-          "--executable-path",
-          "@CHROMIUM@",
-          "--headless",
-          "--isolated",
-          "--no-sandbox"
-        ],
-        "timeout": 60000
-      }
-    }
   }
+
 }
