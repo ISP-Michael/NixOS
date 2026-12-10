@@ -45,7 +45,14 @@ local function token_at_cursor()
   local row, col = pos[1] - 1, pos[2]
   local fg, bg
 
-  local ok, captures = pcall(vim.treesitter.get_captures_at_pos, buf, row, col)
+  local get_captures = vim.treesitter.get_captures
+    or vim.treesitter.get_captures_at_pos
+  local ok, captures
+  if vim.treesitter.get_captures then
+    ok, captures = pcall(get_captures, buf, { row, col })
+  else
+    ok, captures = pcall(get_captures, buf, row, col)
+  end
   if ok and captures then
     for _, capture in ipairs(captures) do
       fg, bg = merge(get_hl('@' .. capture.capture), fg, bg)
