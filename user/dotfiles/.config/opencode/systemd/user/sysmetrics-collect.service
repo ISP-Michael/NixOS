@@ -1,0 +1,21 @@
+[Unit]
+Description=System metrics sampler (RAM / swap / CPU / GPU / VRAM)
+Documentation=file:%h/.local/share/opencode/workspace/ops/sysmetrics/README.md
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/etc/profiles/per-user/Michael/bin/python3 %h/.local/share/opencode/workspace/ops/sysmetrics/collect.py --interval 60
+Restart=always
+RestartSec=10
+Nice=19
+IOSchedulingClass=idle
+MemoryMax=128M
+NoNewPrivileges=yes
+# No ProtectSystem/ProtectHome/PrivateTmp here: any of them creates a mount
+# namespace and /proc/<pid>/fdinfo of other processes becomes unreadable,
+# which kills per-app VRAM accounting.
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=default.target

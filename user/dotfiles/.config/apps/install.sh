@@ -181,7 +181,7 @@ copy_dir() {
 
 install_units() {
   local dir rel
-  for dir in "$SRC/openclaw/systemd/user" "$SRC/opencode/systemd/user"; do
+  for dir in "$SRC/opencode/systemd/user"; do
     [ -d "$dir" ] || continue
     while IFS= read -r -d '' f; do
       rel="${f#"$dir/"}"
