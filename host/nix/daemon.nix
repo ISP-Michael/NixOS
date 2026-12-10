@@ -5,11 +5,12 @@
 {
   nix = {
     package = pkgs.lixPackageSets.latest.lix;
-    daemonCPUSchedPolicy = "idle";
+    # batch — компромисс: сборки не вытесняют интерактив, но не голодают как в idle.
+    daemonCPUSchedPolicy = "batch";
     daemonIOSchedClass = "idle";
     settings = {
       cores = 4;
-      max-jobs = 3;
+      max-jobs = 2;
       warn-dirty = false;
       auto-optimise-store = false;
       always-allow-substitutes = true;
