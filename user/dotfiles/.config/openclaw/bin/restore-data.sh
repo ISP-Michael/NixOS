@@ -23,9 +23,10 @@ FILES_ROOT="$TMPD/files"
 OLD_HOME="$(find "$FILES_ROOT/home" -mindepth 1 -maxdepth 1 -type d -print -quit 2>/dev/null || true)"
 [ -n "$OLD_HOME" ] && FILES_ROOT="$OLD_HOME"
 
+missing=0
 copy_path() {
   local src="$1" dst="$2"
-  [ -e "$src" ] || return 0
+  [ -e "$src" ] || { echo "missing $src (not in snapshot)" >&2; missing=1; return 0; }
   if [ -e "$dst" ] && [ "$FORCE" != "1" ]; then
     echo "skip   $dst (exists)"
     return 0
@@ -46,15 +47,11 @@ copy_path() {
 for p in \
   .local/share/opencode/memory \
   .local/share/opencode/snapshot \
-  .openclaw/agents \
-  .openclaw/state \
-  .openclaw/workspace \
-  .openclaw/media
+  .config/opencode/opencode.jsonc \
+  .config/opencode/cli.json
 do
   copy_path "$FILES_ROOT/$p" "$HOME/$p"
 done
-
-copy_path "$FILES_ROOT/.openclaw/openclaw.json" "$HOME/.openclaw/openclaw.json"
 
 echo "restoring database..."
 restic restore latest --tag opencode-db --target "$TMPD/db"
@@ -62,4 +59,9 @@ if [ -f "$TMPD/db/opencode.db" ]; then
   copy_path "$TMPD/db/opencode.db" "$HOME/.local/share/opencode/opencode.db"
 else
   echo "database snapshot not found"
+fi
+
+if [ "$missing" = "1" ]; then
+  echo "restore incomplete: some paths are absent in the snapshot" >&2
+  exit 1
 fi
