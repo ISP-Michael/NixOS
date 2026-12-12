@@ -1,3 +1,6 @@
+let
+  avoid = "(systemd|sshd|Xorg|Hyprland|Xwayland|opencode|wine)";
+in
 {
   services = {
     earlyoom = {
@@ -10,7 +13,7 @@
       freeSwapKillThreshold = 100;
       extraArgs = [
         "--avoid"
-        "(systemd|sshd|Xorg|Hyprland|Xwayland|opencode|wine)"
+        avoid
       ];
     };
   };
