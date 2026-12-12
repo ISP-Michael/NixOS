@@ -35,7 +35,8 @@ let
   );
 
   sessionSemantic = pkgs.writeShellScriptBin "session-semantic" ''
-    exec ${python314Env}/bin/python3.14 ${config.home.homeDirectory}/.openclaw/workspace/scripts/session-semantic.py "$@"
+    exec ${python314Env}/bin/python3.14 \
+      ${config.home.homeDirectory}/.openclaw/workspace/scripts/session-semantic.py "$@"
   '';
 in
 {

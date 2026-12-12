@@ -69,7 +69,9 @@ in
             echo "AmneziaVPN не установлен: нет /opt/AmneziaVPN/bin/AmneziaVPN" >&2
             exit 1
           fi
-          exec env NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib /opt/AmneziaVPN/bin/AmneziaVPN "$@"
+          exec env \
+            NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib \
+            /opt/AmneziaVPN/bin/AmneziaVPN "$@"
         ''
       )
       (

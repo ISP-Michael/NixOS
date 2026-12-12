@@ -32,13 +32,23 @@ in
     (
       pkgs.writeShellScriptBin "throne" ''
         ${throneGuard}
-        exec env -u QT_STYLE_OVERRIDE QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM=xcb NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib ${optBinPath}/Throne -appdata "$@"
+        exec env \
+          -u QT_STYLE_OVERRIDE \
+          QT_QPA_PLATFORMTHEME=gtk3 \
+          QT_QPA_PLATFORM=xcb \
+          NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib \
+          ${optBinPath}/Throne -appdata "$@"
       ''
     )
     (
       pkgs.writeShellScriptBin "Throne" ''
         ${throneGuard}
-        exec env -u QT_STYLE_OVERRIDE QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM=xcb NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib ${optBinPath}/Throne -appdata "$@"
+        exec env \
+          -u QT_STYLE_OVERRIDE \
+          QT_QPA_PLATFORMTHEME=gtk3 \
+          QT_QPA_PLATFORM=xcb \
+          NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib \
+          ${optBinPath}/Throne -appdata "$@"
       ''
     )
     (
