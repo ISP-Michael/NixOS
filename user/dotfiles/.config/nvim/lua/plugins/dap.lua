@@ -46,8 +46,10 @@ P.register(
     P.load('nvim-dap-ui')
     P.load('nvim-dap-virtual-text')
 
-    local dap = require('dap')
-    dap.adapters.python = {
+    local dap_mod = require('dap')
+    local dapui = require('dapui')
+
+    dap_mod.adapters.python = {
       type = 'executable',
       command = 'python',
       args = {
@@ -55,7 +57,7 @@ P.register(
         'debugpy.adapter'
       }
     }
-    dap.configurations.python = {
+    dap_mod.configurations.python = {
       {
         type = 'python',
         request = 'launch',
@@ -67,11 +69,10 @@ P.register(
       }
     }
 
-    require('dapui').setup()
-    local dapui = require('dapui')
-    dap.listeners.after.event_initialized['dapui_config'] = dapui.open
-    dap.listeners.after.event_terminated['dapui_config'] = dapui.close
-    dap.listeners.after.event_exited['dapui_config'] = dapui.close
+    dapui.setup()
+    dap_mod.listeners.after.event_initialized['dapui_config'] = dapui.open
+    dap_mod.listeners.after.event_terminated['dapui_config'] = dapui.close
+    dap_mod.listeners.after.event_exited['dapui_config'] = dapui.close
 
     require('nvim-dap-virtual-text').setup()
   end

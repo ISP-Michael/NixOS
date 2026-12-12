@@ -10,7 +10,8 @@ P.register(
   'trouble.nvim',
   function()
     P.load('trouble.nvim')
-    require('trouble').setup()
+    local trouble = require('trouble')
+    trouble.setup()
   end
 )
 
