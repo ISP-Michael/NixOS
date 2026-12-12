@@ -1,3 +1,6 @@
+-- lua_ls indexes only VIMRUNTIME; plugin modules are intentionally outside
+-- workspace.library. Keep the plugin API unchecked in this file.
+---@diagnostic disable: undefined-field
 local P = require('pack')
 local M = {}
 

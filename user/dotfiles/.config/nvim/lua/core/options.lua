@@ -1,42 +1,50 @@
 local option = vim.opt
+-- Editing
 option.mouse = 'a'
 option.tabstop = 4
 option.wrap = false
 option.number = true
 option.shiftwidth = 4
-option.undofile = true
 option.smarttab = true
 option.softtabstop = 4
 option.showmode = false
+option.expandtab = true
+option.autoindent = true
+option.undofile = true
+
+-- Search
+option.ignorecase = true
 option.updatetime = 250
 option.timeoutlen = 300
+
+-- Persistence
 option.swapfile = false
-option.expandtab = true
-option.ignorecase = true
-option.autoindent = true
-option.cursorline = true
-option.relativenumber = true
-option.clipboard = 'unnamedplus'
 local undodir = vim.fn.stdpath('cache') .. '/undo'
 vim.fn.mkdir(undodir, 'p')
 option.undodir = undodir
+
+-- UI
+option.cursorline = true
+option.relativenumber = true
+option.clipboard = 'unnamedplus'
 option.signcolumn = 'yes:1'
 option.smoothscroll = true
 option.fillchars = { eob = ' ' }
--- Documentation is shown only in the explicit <C-k> window, never in the
--- side popup next to the completion menu.
+option.showtabline = 0
+option.pumheight = 10
+option.pumwidth = 30
+option.pummaxwidth = 0
+option.pumborder = 'rounded'
+option.pumblend = 0
 option.completeopt = {
   'menu',
   'menuone',
   'noinsert',
   'fuzzy'
 }
-option.pumheight = 10
-option.pumwidth = 30
-option.pummaxwidth = 0
-option.pumborder = 'rounded'
-option.pumblend = 0
-option.showtabline = 0
+
+-- Documentation is shown only in the explicit <C-k> window, never in the
+-- side popup next to the completion menu.
 
 local function fix_float_normal()
   local normal = vim.api.nvim_get_hl(

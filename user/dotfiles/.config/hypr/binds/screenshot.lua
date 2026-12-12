@@ -9,6 +9,12 @@ end
 
 local shot = P.commands.screenshot
 
+local function capture(mode)
+  return hl.dsp.exec_cmd(
+    shot .. ' ' .. mode
+  )
+end
+
 hl.bind(
   'Print',
   hl.dsp.submap(
@@ -21,27 +27,19 @@ hl.define_submap(
   function()
     hl.bind(
       'f',
-      hl.dsp.exec_cmd(
-        shot .. ' monitor'
-      )
+      capture('monitor')
     )
     hl.bind(
       'r',
-      hl.dsp.exec_cmd(
-        shot .. ' region'
-      )
+      capture('region')
     )
     hl.bind(
       'w',
-      hl.dsp.exec_cmd(
-        shot .. ' window'
-      )
+      capture('window')
     )
     hl.bind(
       'a',
-      hl.dsp.exec_cmd(
-        shot .. ' all'
-      )
+      capture('all')
     )
     hl.bind(
       'Print',

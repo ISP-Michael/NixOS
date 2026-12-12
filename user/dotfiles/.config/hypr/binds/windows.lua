@@ -110,61 +110,26 @@ hl.bind(
 
 -- Keyboard resize works only on floating windows: monocle overwrites a tiled
 -- window's size on every relayout.
-hl.bind(
-  P.mainMod .. ' + SHIFT + h',
-  hl.dsp.window.resize(
+local function resize(key, x, y)
+  hl.bind(
+    P.mainMod .. ' + SHIFT + ' .. key,
+    hl.dsp.window.resize(
+      {
+        x = x,
+        y = y,
+        relative = true,
+      }
+    ),
     {
-      x = -20,
-      y = 0,
-      relative = true,
+      repeating = true,
     }
-  ),
-  {
-    repeating = true,
-  }
-)
+  )
+end
 
-hl.bind(
-  P.mainMod .. ' + SHIFT + l',
-  hl.dsp.window.resize(
-    {
-      x = 20,
-      y = 0,
-      relative = true,
-    }
-  ),
-  {
-    repeating = true,
-  }
-)
-
-hl.bind(
-  P.mainMod .. ' + SHIFT + k',
-  hl.dsp.window.resize(
-    {
-      x = 0,
-      y = -20,
-      relative = true,
-    }
-  ),
-  {
-    repeating = true,
-  }
-)
-
-hl.bind(
-  P.mainMod .. ' + SHIFT + j',
-  hl.dsp.window.resize(
-    {
-      x = 0,
-      y = 20,
-      relative = true,
-    }
-  ),
-  {
-    repeating = true,
-  }
-)
+resize('h', -20, 0)
+resize('l', 20, 0)
+resize('k', 0, -20)
+resize('j', 0, 20)
 
 -- Mouse drag/resize.
 hl.bind(
