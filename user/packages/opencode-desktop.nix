@@ -132,8 +132,12 @@ stdenv.mkDerivation {
       comment = "Open source AI coding agent";
       exec = "opencode-desktop %U";
       icon = "ai.opencode";
-      categories = [ "Development" ];
-      mimeTypes = [ "x-scheme-handler/opencode" ];
+      categories = [
+        "Development"
+      ];
+      mimeTypes = [
+        "x-scheme-handler/opencode"
+      ];
       startupWMClass = "ai.opencode.desktop";
     })
   ];
@@ -142,7 +146,11 @@ stdenv.mkDerivation {
     description = "OpenCode desktop client with built-in browser";
     homepage = "https://opencode.ai/desktop";
     license = lib.licenses.mit;
-    platforms = [ "x86_64-linux" ];
-    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+    platforms = [
+      "x86_64-linux"
+    ];
+    sourceProvenance = [
+      lib.sourceTypes.binaryNativeCode
+    ];
   };
 }
