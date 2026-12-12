@@ -6,6 +6,7 @@
   imports = [
     ./overrides.nix
     ./python.nix
+    ./unciv.nix
   ];
 
   home = {
@@ -211,7 +212,6 @@
         typescript-language-server
         udiskie
         ueberzugpp
-        unciv
         universal-ctags
         unrar
         unzip
