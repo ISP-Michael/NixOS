@@ -20,3 +20,11 @@ the ISO entry puts `iso/config/hypr` first in `package.path`.
 | `autostart.lua` | per-system startup |
 
 Deep notes and the reasons behind unusual settings: `docs/hyprland.md`.
+
+## Screenshots
+
+- `Print`, then `f` — current monitor, `r` — selected region, `w` — active
+  window, `a` — all monitors.
+- `Escape` or `Print` cancels the submap.
+- The script saves a lossless PNG to `~/Pictures/Screenshots`, copies it to the
+  clipboard and sends a notification.

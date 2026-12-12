@@ -20,6 +20,7 @@ require('rules.file-dialogs')
 require('rules.layers')
 
 require('binds.apps')
+require('binds.screenshot')
 require('binds.windows')
 require('binds.workspaces')
 require('binds.hardware-keys')
