@@ -17,6 +17,9 @@ nvim --headless -u NONE -i NONE -n \
   +'lua assert(vim.fn.exists(":IndentGuidesSelection") == 2)' \
   +'lua vim.cmd("IndentGuidesSelection invert"); assert(vim.g.indent_guides_selection == "invert")' \
   +'lua vim.cmd("IndentGuidesSelection hide"); assert(vim.g.indent_guides_selection == "hide")' \
+  +'lua assert(type(vim.diagnostic.jump) == "function")' \
+  +'lua assert(vim.fn.maparg("]d", "n") ~= "")' \
+  +'lua assert(vim.fn.maparg("[d", "n") ~= "")' \
   +qa
 
 for theme in flatblack flatwhite; do

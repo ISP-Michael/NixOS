@@ -28,6 +28,36 @@ set(
 )
 
 set(
+  'n',
+  '[d',
+  function()
+    vim.diagnostic.jump(
+      {
+        count = -1,
+      }
+    )
+  end,
+  {
+    desc = 'Diagnostic: previous',
+  }
+)
+
+set(
+  'n',
+  ']d',
+  function()
+    vim.diagnostic.jump(
+      {
+        count = 1,
+      }
+    )
+  end,
+  {
+    desc = 'Diagnostic: next',
+  }
+)
+
+set(
   't',
   '<C-s>',
   '<C-\\><C-n>',
