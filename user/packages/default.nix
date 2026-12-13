@@ -6,6 +6,7 @@
   imports = [
     ./overrides.nix
     ./python.nix
+    ./readest.nix
     ./unciv.nix
   ];
 
