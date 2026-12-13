@@ -12,6 +12,8 @@
       "preempt=full"
     ];
     loader = {
+      # 5s по умолчанию — лишние 3 секунды на каждой загрузке.
+      timeout = 2;
       efi = {
         canTouchEfiVariables = true;
       };
