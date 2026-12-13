@@ -1,0 +1,33 @@
+[Plymouth Theme]
+Name=Noctalia
+Description=Dark NixOS splash with an orbiting light.
+ModuleName=two-step
+
+[two-step]
+Font=DejaVu Sans 12
+TitleFont=DejaVu Sans 26
+ImageDir=/etc/plymouth/themes/noctalia
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.46
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.46
+HorizontalAlignment=.5
+VerticalAlignment=.66
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.9
+BackgroundStartColor=0x05070c
+BackgroundEndColor=0x0e131d
+ProgressBarBackgroundColor=0x2a3140
+ProgressBarForegroundColor=0xadc6ff
+MessageBelowAnimation=true
+Transition=none
+TransitionDuration=0.0
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
