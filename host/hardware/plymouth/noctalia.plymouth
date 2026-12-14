@@ -4,8 +4,8 @@ Description=Dark NixOS splash with an orbiting light.
 ModuleName=two-step
 
 [two-step]
-Font=DejaVu Sans 12
-TitleFont=DejaVu Sans 26
+Font=DejaVu Sans 18
+TitleFont=DejaVu Sans 34
 ImageDir=/etc/plymouth/themes/noctalia
 DialogHorizontalAlignment=.5
 DialogVerticalAlignment=.46

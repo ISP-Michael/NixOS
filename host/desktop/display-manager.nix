@@ -25,6 +25,20 @@
           cursor = {
             size = 36;
           };
+          # Рабочий стол 1920x1080 при scale=1. Автоматический HiDPI
+          # давал greeter'у дробный scale 1.5 — текст мылился. 1x совпадает
+          # с сессией и рендерится пиксель-в-пиксель.
+          output = {
+            width = 1920;
+            height = 1080;
+            scale = 1;
+            use_synced_settings = false;
+          };
+          # Тот же фон, что у Plymouth: без подтягивания обоев из сессии.
+          appearance.wallpaper = {
+            path = "${../hardware/plymouth/background.png}";
+            fill_mode = "crop";
+          };
         };
       };
     };
