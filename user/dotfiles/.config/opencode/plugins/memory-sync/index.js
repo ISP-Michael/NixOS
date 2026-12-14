@@ -37,6 +37,7 @@ const CORE = join(DATA, "michael-profile.md")
 const AGENTS = join(HOME, "AGENTS.md")
 const LAST_GC = join(MEM, ".last-gc")
 const NEEDS = join(MEM, ".needs-compaction")
+const WRITE_LOCK = join(MEM, ".write.lock")
 
 const CORE_BUDGET = 32 * 1024
 const INJECT_BUDGET = 48 * 1024
@@ -48,6 +49,33 @@ function ensureDirs() {
   for (const dir of [MEM, TOPICS, JOURNAL, ARCHIVE]) {
     if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
   }
+}
+
+// Cooperative write lock for automated writers (memory-sync GC/journal and
+// memory-apply.py). Direct edits by the model/editor are not intercepted;
+// do not run two editing sessions against the same core/topic.
+function acquireWriteLock() {
+  try {
+    mkdirSync(WRITE_LOCK)
+    writeText(join(WRITE_LOCK, "owner"), `${process.pid} ${new Date().toISOString()}\n`)
+    return true
+  } catch {
+    try {
+      if (Date.now() - statSync(WRITE_LOCK).mtimeMs > 10 * 60 * 1000) {
+        rmSync(WRITE_LOCK, { recursive: true, force: true })
+        mkdirSync(WRITE_LOCK)
+        writeText(join(WRITE_LOCK, "owner"), `${process.pid} ${new Date().toISOString()}\n`)
+        return true
+      }
+    } catch {}
+    return false
+  }
+}
+
+function releaseWriteLock() {
+  try {
+    rmSync(WRITE_LOCK, { recursive: true, force: true })
+  } catch {}
 }
 
 function readText(path, fallback = "") {
@@ -222,15 +250,20 @@ function statSafe(path) {
 
 function gc(force = false) {
   ensureDirs()
-  if (!force && existsSync(LAST_GC)) {
-    try {
-      if (Date.now() - statSync(LAST_GC).mtimeMs < GC_INTERVAL_MS) return null
-    } catch {}
+  if (!acquireWriteLock()) return null
+  try {
+    if (!force && existsSync(LAST_GC)) {
+      try {
+        if (Date.now() - statSync(LAST_GC).mtimeMs < GC_INTERVAL_MS) return null
+      } catch {}
+    }
+    const report = [...gcJournal(force), ...gcCore(), ...staleTopics()]
+    writeText(LAST_GC, new Date().toISOString() + "\n")
+    indexCache.at = 0
+    return report
+  } finally {
+    releaseWriteLock()
   }
-  const report = [...gcJournal(force), ...gcCore(), ...staleTopics()]
-  writeText(LAST_GC, new Date().toISOString() + "\n")
-  indexCache.at = 0
-  return report
 }
 
 // --- чтение и поиск -------------------------------------------------------
@@ -245,7 +278,7 @@ function safeMemoryPath(input) {
   return full
 }
 
-function searchMemory(query) {
+function searchMemory(query, options = {}) {
   const raw = String(query || "").trim()
   if (raw.length < 2) return "Нужен запрос длиной хотя бы 2 символа."
 
@@ -259,10 +292,13 @@ function searchMemory(query) {
     "чем", "кто", "кого", "кому", "кем", "чей", "чья", "чьи", "всё", "все",
     "только", "лишь", "даже", "либо", "чтобы", "пока", "куда", "откуда",
     "сколько", "какой", "какая", "какие", "каких", "каком", "какую",
+    "оставили", "оставить",
     "the", "and", "for", "with", "of", "to", "a", "an", "is", "are",
     "how", "what", "where", "why", "it", "in", "on", "at", "by", "or",
   ])
-  const stem = (t) => (t.length > 5 ? t.slice(0, 5) : t)
+  // Russian words collapse to a 5-char stem (пересобрать/пересборка);
+  // Latin/technical tokens (libvirtd, systemd-oomd, earlyoom) stay whole.
+  const stem = (t) => (/^[a-z0-9._-]+$/i.test(t) ? t : t.length > 5 ? t.slice(0, 5) : t)
   const terms = [
     ...new Set(
       raw
@@ -273,34 +309,55 @@ function searchMemory(query) {
     ),
   ]
   const phrase = raw.toLowerCase().replace(/\s+/g, " ").trim()
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const termRegex = new Map(
+    terms.map((t) => [
+      t,
+      t.length <= 3 && /^[a-z0-9]+$/i.test(t)
+        ? new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRe(t)}(?:[^\\p{L}\\p{N}]|$)`, "u")
+        : null,
+    ]),
+  )
+  const hasTerm = (text, t) => {
+    const re = termRegex.get(t)
+    return re ? re.test(text) : text.includes(t)
+  }
 
-  const files = [
-    { path: AGENTS, rel: "AGENTS.md", kind: 0 },
-    { path: CORE, rel: "michael-profile.md", kind: 0 },
-    ...listFiles(TOPICS).map((f) => ({
-      path: join(TOPICS, f),
-      rel: `topics/${f}`,
-      kind: 1,
-    })),
-    ...listFiles(JOURNAL).map((f) => ({
-      path: join(JOURNAL, f),
-      rel: `journal/${f}`,
-      kind: 2,
-    })),
-    ...listFiles(ARCHIVE)
-      .filter((f) => f.endsWith(".md") && !f.includes(".bak"))
-      .map((f) => ({
-        path: join(ARCHIVE, f),
-        rel: `archive/${f}`,
-        kind: 3,
-      })),
-  ].map((file) => {
+  const topicFiles = listFiles(TOPICS).map((f) => ({
+    path: join(TOPICS, f),
+    rel: `topics/${f}`,
+    kind: 1,
+  }))
+  const baseFiles = options.topicsOnly
+    ? topicFiles
+    : [
+        { path: AGENTS, rel: "AGENTS.md", kind: 0 },
+        { path: CORE, rel: "michael-profile.md", kind: 0 },
+        ...topicFiles,
+        ...listFiles(JOURNAL).map((f) => ({
+          path: join(JOURNAL, f),
+          rel: `journal/${f}`,
+          kind: 2,
+        })),
+        ...(options.includeArchive
+          ? listFiles(ARCHIVE)
+              .filter((f) => f.endsWith(".md") && !f.includes(".bak"))
+              .map((f) => ({
+                path: join(ARCHIVE, f),
+                rel: `archive/${f}`,
+                kind: 3,
+              }))
+          : []),
+      ]
+  const limit = Math.max(1, Number(options.limit) || 25)
+  const files = baseFiles.map((file) => {
     const text = readText(file.path)
     const lines = text.split("\n")
-    const title = (lines[0] || "").toLowerCase()
-    const tldrMatch = text.match(/^## TL;DR\s*\n(?:-\s*)?(.+)$/m)
-    const tldr = (tldrMatch ? tldrMatch[1] : "").toLowerCase()
-    return { ...file, title, tldr, lines }
+    const title = (lines.find((l) => l.startsWith("# ")) || lines[0] || "").toLowerCase()
+    const bodyStart = Math.max(0, lines.findIndex((l) => l.startsWith("# ")))
+    const tldrSection = text.match(/^## TL;DR\s*\n([\s\S]*?)(?=\n## |$)/m)
+    const tldr = (tldrSection ? tldrSection[1] : "").slice(0, 800).toLowerCase()
+    return { ...file, title, tldr, lines, bodyStart }
   })
 
   const df = new Map(terms.map((t) => [t, 0]))
@@ -309,20 +366,30 @@ function searchMemory(query) {
     for (const t of terms) if (low.includes(t)) df.set(t, df.get(t) + 1)
   }
   const weight = (t) => 1 + Math.log((files.length + 1) / (1 + df.get(t)))
+  // File-level relevance: sum of IDF of every query term present anywhere in
+  // the file. Added to a line's own score at half weight, so a stale mention in
+  // an unrelated section cannot outrank a file that actually answers the query.
+  const fileBonus = new Map()
+  for (const file of files) {
+    const low = file.lines.join("\n").toLowerCase()
+    let bonus = 0
+    for (const t of terms) if (hasTerm(low, t)) bonus += weight(t)
+    fileBonus.set(file.rel, bonus)
+  }
 
   const hits = []
   for (const file of files) {
     let heading = ""
-    for (let i = 0; i < file.lines.length; i++) {
+    for (let i = file.bodyStart; i < file.lines.length; i++) {
       const line = file.lines[i]
       if (line.startsWith("## ")) heading = line.slice(3).trim()
       const low = line.toLowerCase()
-      const matched = terms.filter((t) => low.includes(t))
+      const matched = terms.filter((t) => hasTerm(low, t))
       const exact = phrase.length >= 4 && low.includes(phrase)
       if (!matched.length && !exact) continue
       let score = matched.reduce((sum, t) => sum + weight(t), 0) + (exact ? 25 : 0)
-      score += matched.filter((t) => file.title.includes(t) || file.tldr.includes(t)).length * 8
-      score += matched.filter((t) => heading.toLowerCase().includes(t)).length * 3
+      score += (fileBonus.get(file.rel) || 0) * 0.5
+      score += matched.reduce((s, t) => s + (hasTerm(heading.toLowerCase(), t) ? weight(t) : 0), 0)
       if (line.startsWith("<!--")) score -= 20
       const positions = matched.map((t) => low.indexOf(t)).filter((i) => i >= 0)
       const hitAt = positions.length
@@ -354,7 +421,7 @@ function searchMemory(query) {
     if (count >= 4) continue
     perFile.set(hit.file.rel, count + 1)
     top.push(hit)
-    if (top.length >= 25) break
+    if (top.length >= limit) break
   }
   return top.length
     ? top
@@ -400,12 +467,17 @@ function runMemory(input) {
   if (action === "journal") {
     const text = String(input.text || "").trim()
     if (!text) return "Нужен текст записи."
-    const d = new Date()
-    const stamp = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
-    const file = join(JOURNAL, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}.md`)
-    if (!existsSync(file)) writeText(file, `# Журнал ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}\n\n`)
-    appendFileSync(file, `\n- ${stamp} — ${text}\n`, "utf8")
-    return `Записано в ${file.replace(MEM + "/", "")}`
+    if (!acquireWriteLock()) return "Память занята другим писателем; повтори позже."
+    try {
+      const d = new Date()
+      const stamp = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
+      const file = join(JOURNAL, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}.md`)
+      if (!existsSync(file)) writeText(file, `# Журнал ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}\n\n`)
+      appendFileSync(file, `\n- ${stamp} — ${text}\n`, "utf8")
+      return `Записано в ${file.replace(MEM + "/", "")}`
+    } finally {
+      releaseWriteLock()
+    }
   }
   return "Неизвестное действие. Доступно: search, read, stats, gc, journal."
 }
@@ -422,6 +494,48 @@ function readCore() {
     )
   }
   return text
+}
+
+function latestUserText(messages) {
+  if (!Array.isArray(messages)) return ""
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]
+    if (!m || m.role !== "user") continue
+    const parts = Array.isArray(m.content) ? m.content : []
+    const text = parts
+      .filter((p) => p && p.type === "text" && typeof p.text === "string")
+      .map((p) => p.text)
+      .join("\n")
+      .trim()
+    if (text) return text.slice(0, 800)
+  }
+  return ""
+}
+
+function autoMemoryHints(query) {
+  const q = String(query || "").trim()
+  if (q.length < 3) return ""
+  const result = searchMemory(q, { topicsOnly: true, limit: 60 })
+  if (!result || result.startsWith("По запросу") || result.startsWith("Нужен запрос")) return ""
+  const lines = result.split("\n").filter((l) => l.startsWith("topics/") || l.startsWith("journal/"))
+  if (!lines.length) return ""
+  const picked = []
+  const seen = new Set()
+  for (const line of lines) {
+    const file = line.split(":")[0]
+    if (seen.has(file)) continue
+    seen.add(file)
+    picked.push(line.slice(0, 320))
+    if (picked.length >= 3) break
+  }
+  if (!picked.length) return ""
+  return [
+    "## Автоподсказка памяти (по последнему сообщению)",
+    "",
+    ...picked.map((l) => `- ${l}`),
+    "",
+    "Это кандидаты, не факты: если релевантно — `memory read` темы и сверь дату.",
+  ].join("\n")
 }
 
 function buildHeader() {
@@ -463,6 +577,8 @@ export default Plugin.define({
     const contextHook = await ctx.session.hook("context", (event) => {
       gc(false)
       event.system.push({ type: "text", text: buildHeader() })
+      const hints = autoMemoryHints(latestUserText(event.messages))
+      if (hints) event.system.push({ type: "text", text: hints })
     })
 
     const toolReg = await ctx.tool.transform((editor) => {
