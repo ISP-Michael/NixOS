@@ -1,9 +1,13 @@
 {
+  lib,
+  ...
+}:
+{
   nix = {
     optimise = {
       automatic = true;
       dates = [
-        "12:00"
+        "Sun 03:00"
       ];
     };
     gc = {
@@ -14,6 +18,15 @@
   };
 
   systemd = {
+    # Пропущенный оптимизатор не должен стартовать при следующем входе:
+    # если ноут был выключен в 03:00, просто пропускаем до следующего воскресенья.
+    timers = {
+      nix-optimise = {
+        timerConfig = {
+          Persistent = lib.mkForce false;
+        };
+      };
+    };
     services = {
       # Store maintenance must never compete with a game.
       nix-optimise = {

@@ -9,7 +9,7 @@
     # ensure-wrapper-integrity (nixpkgs #575747).
     # ccache.enable = true;
     virt-manager.enable = true;
-    ydotool.enable = true;
+    ydotool.enable = false;
     gpu-screen-recorder.enable = true;
   };
 }

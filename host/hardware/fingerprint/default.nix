@@ -66,13 +66,6 @@ in
     };
   };
 
-  # Диагностика: fp_dbg/fp_info в libfprint — это g_debug. Без G_MESSAGES_DEBUG
-  # в журнал не попадают ни причина отказа, ни счёт матчера (sigfm score N/7).
-  # Временно, для настройки точности; потом можно убрать.
-  systemd.services.fprintd.environment = {
-    G_MESSAGES_DEBUG = "all";
-  };
-
   # Сенсор после resume перечисляется заново (USB 27c6:5110), а fprintd
   # остаётся с битым хэндлом и «busy». По udev-add перезапускаем его сразу
   # (SIGKILL + start), не дожидаясь 90-секундного stop-sigterm.

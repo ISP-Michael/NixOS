@@ -1,8 +1,13 @@
 {
+  lib,
   pkgs,
   ...
 }:
 {
+  # libvirtd не нужен на boot: оставляем его socket-активацию, а сам демон
+  # разбудит virt-manager/virsh, когда VM действительно понадобится.
+  systemd.services.libvirtd.wantedBy = lib.mkForce [ ];
+
   virtualisation = {
     docker = {
       enable = true;

@@ -1,7 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-flatpak.url = "github:gmodena/nix-flatpak";
     freesmlauncher.url = "github:FreesmTeam/FreesmLauncher/be4e50d06ad0fea34bf3dc0ff83e1fda4cad33eb";
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
     disko = {
@@ -53,7 +52,6 @@
     nur,
     self,
     sops-nix,
-    nix-flatpak,
     ...
   }@inputs:
   let
@@ -73,7 +71,6 @@
       modules = [
         ./host
         disko.nixosModules.disko
-        nix-flatpak.nixosModules.nix-flatpak
         home-manager.nixosModules.home-manager
         nur.modules.nixos.default
         sops-nix.nixosModules.sops
