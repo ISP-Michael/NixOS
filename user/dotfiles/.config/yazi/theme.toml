@@ -1,14 +1,15 @@
 # Colors and icons come from the generated Noctalia flavor, which follows the
-# wallpaper palette (light and dark variants). Do not add fixed Catppuccin
-# colours here: they would override the flavor.
+# wallpaper palette. The selected-row surface is explicit below because Yazi
+# theme styles cannot be read from init.lua at runtime.
 [mgr]
 syntect_theme = "~/.config/yazi/flavors/noctalia.yazi/tmtheme.xml"
 
 # No rounded powerline caps around the selected row.
 [indicator]
-# The selected-row surface depends on the light/dark flavor, so init.lua
-# derives it from the palette. Keep no fixed colour here.
-current = {}
+# Selected-row surface: the flavor's `normal_alt` color. Kept explicit here
+# because Yazi 26.9 exposes theme styles as userdata (`th.mgr.cwd.fg` is a
+# method, not a color string), so init.lua cannot derive it at runtime.
+current = { bg = "#424753" }
 parent = {}
 # Yazi underlines the first preview item by default; the old theme had no
 # underline there.
