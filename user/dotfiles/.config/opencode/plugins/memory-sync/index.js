@@ -324,11 +324,16 @@ function searchMemory(query) {
       score += matched.filter((t) => file.title.includes(t) || file.tldr.includes(t)).length * 8
       score += matched.filter((t) => heading.toLowerCase().includes(t)).length * 3
       if (line.startsWith("<!--")) score -= 20
+      const positions = matched.map((t) => low.indexOf(t)).filter((i) => i >= 0)
+      const hitAt = positions.length
+        ? Math.min(...positions)
+        : Math.max(0, low.indexOf(phrase))
+      const start = Math.max(0, hitAt - 80)
       hits.push({
         file,
         line: i + 1,
         heading,
-        text: line.trim().slice(0, 300),
+        text: (start > 0 ? "…" : "") + line.slice(start, start + 300).trim(),
         score,
       })
     }
@@ -385,7 +390,7 @@ function runMemory(input) {
     if (!path) return "Путь должен быть внутри memory/ (например topics/nixos.md)."
     const text = readText(path, "")
     if (!text) return `Файл не найден: ${path}`
-    return text.length > 20_000 ? text.slice(0, 20_000) + "\n…(обрезано)" : text
+    return text.length > 40_000 ? text.slice(0, 40_000) + "\n…(обрезано)" : text
   }
   if (action === "stats") return memoryStats()
   if (action === "gc") {
