@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   ...
 }:
@@ -23,6 +24,10 @@ in
       "quiet"
       "rd.udev.log_level=3"
       "rd.systemd.show_status=auto"
+      # VT1 — greeter/session; fbcon живёт только на VT2+, поэтому текст
+      # консоли не выскакивает ни на старте, ни при входе. Recovery — Ctrl+Alt+F2.
+      "fbcon=vc:2-63"
+      "vt.global_cursor_default=0"
     ];
 
     # Сообщения ядра и systemd на консоли — только ошибки.
@@ -49,6 +54,17 @@ in
       };
     };
   };
+  # Plymouth не скрывает последний кадр при выходе: splash висит, пока
+  # greeter не отрисует первый кадр. Иначе между ними ~7 секунд tty.
+  # amdgpu в initrd: LUKS-splash рисуется сразу в нативном режиме GPU,
+  # без simpledrm и позднего переключения на 32-й секунде.
+  hardware.amdgpu.initrd.enable = true;
+  systemd.services.plymouth-quit = {
+    overrideStrategy = "asDropin";
+    serviceConfig.ExecStart = lib.mkForce [
+      ""
+      "-${pkgs.plymouth}/bin/plymouth quit --retain-splash"
+    ];  };
   services = {
     udev = {
       # ntsync is created root-only; "uaccess" gives the logged-in user
