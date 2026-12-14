@@ -85,12 +85,9 @@ function topicIndex() {
   const lines = ["## Темы памяти (читать по необходимости)", ""]
   for (const file of listFiles(TOPICS)) {
     const text = readText(join(TOPICS, file))
-    const heads = text
-      .split("\n")
-      .filter((l) => l.startsWith("## "))
-      .map((l) => l.slice(3).trim())
-      .slice(0, 6)
-    lines.push(`- \`topics/${file}\` — ${heads.join("; ") || "без подразделов"}`)
+    const tldr = text.match(/^## TL;DR\s*\n(?:-\s*)?(.+)$/m)
+    const desc = tldr ? tldr[1].trim().slice(0, 110) : "без TL;DR"
+    lines.push(`- \`topics/${file}\` — ${desc}`)
   }
   indexCache = { at: Date.now(), text: lines.join("\n") }
   return indexCache.text
@@ -249,25 +246,120 @@ function safeMemoryPath(input) {
 }
 
 function searchMemory(query) {
-  const q = String(query || "").trim()
-  if (q.length < 2) return "Нужен запрос длиной хотя бы 2 символа."
-  const hits = []
-  const files = [
-    ...listFiles(TOPICS).map((f) => join(TOPICS, f)),
-    ...listFiles(JOURNAL).map((f) => join(JOURNAL, f)),
-    ...listFiles(ARCHIVE).filter((f) => f.endsWith(".md")).map((f) => join(ARCHIVE, f)),
+  const raw = String(query || "").trim()
+  if (raw.length < 2) return "Нужен запрос длиной хотя бы 2 символа."
+
+  const stop = new Set([
+    "как", "что", "где", "когда", "почему", "зачем", "это", "для", "или",
+    "при", "на", "по", "в", "и", "с", "не", "а", "же", "ли", "из", "от",
+    "до", "за", "под", "над", "о", "об", "у", "к", "но", "да", "нет",
+    "перед", "после", "если", "тогда", "так", "там", "тут", "уже", "ещё",
+    "еще", "можно", "нужно", "надо", "был", "была", "были", "быть", "есть",
+    "этот", "эта", "эти", "свой", "свои", "про", "без", "через", "между",
+    "чем", "кто", "кого", "кому", "кем", "чей", "чья", "чьи", "всё", "все",
+    "только", "лишь", "даже", "либо", "чтобы", "пока", "куда", "откуда",
+    "сколько", "какой", "какая", "какие", "каких", "каком", "какую",
+    "the", "and", "for", "with", "of", "to", "a", "an", "is", "are",
+    "how", "what", "where", "why", "it", "in", "on", "at", "by", "or",
+  ])
+  const stem = (t) => (t.length > 5 ? t.slice(0, 5) : t)
+  const terms = [
+    ...new Set(
+      raw
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((t) => t.length >= 2 && !stop.has(t))
+        .map(stem),
+    ),
   ]
+  const phrase = raw.toLowerCase().replace(/\s+/g, " ").trim()
+
+  const files = [
+    { path: AGENTS, rel: "AGENTS.md", kind: 0 },
+    { path: CORE, rel: "michael-profile.md", kind: 0 },
+    ...listFiles(TOPICS).map((f) => ({
+      path: join(TOPICS, f),
+      rel: `topics/${f}`,
+      kind: 1,
+    })),
+    ...listFiles(JOURNAL).map((f) => ({
+      path: join(JOURNAL, f),
+      rel: `journal/${f}`,
+      kind: 2,
+    })),
+    ...listFiles(ARCHIVE)
+      .filter((f) => f.endsWith(".md") && !f.includes(".bak"))
+      .map((f) => ({
+        path: join(ARCHIVE, f),
+        rel: `archive/${f}`,
+        kind: 3,
+      })),
+  ].map((file) => {
+    const text = readText(file.path)
+    const lines = text.split("\n")
+    const title = (lines[0] || "").toLowerCase()
+    const tldrMatch = text.match(/^## TL;DR\s*\n(?:-\s*)?(.+)$/m)
+    const tldr = (tldrMatch ? tldrMatch[1] : "").toLowerCase()
+    return { ...file, title, tldr, lines }
+  })
+
+  const df = new Map(terms.map((t) => [t, 0]))
   for (const file of files) {
-    const lines = readText(file).split("\n")
-    for (let i = 0; i < lines.length; i++) {
-      if (lines[i].toLowerCase().includes(q.toLowerCase())) {
-        hits.push(`${file.replace(MEM + "/", "")}:${i + 1}: ${lines[i].trim().slice(0, 300)}`)
-        if (hits.length >= 25) break
-      }
-    }
-    if (hits.length >= 25) break
+    const low = file.lines.join("\n").toLowerCase()
+    for (const t of terms) if (low.includes(t)) df.set(t, df.get(t) + 1)
   }
-  return hits.length ? hits.join("\n") : `По запросу «${q}» ничего не найдено.`
+  const weight = (t) => 1 + Math.log((files.length + 1) / (1 + df.get(t)))
+
+  const hits = []
+  for (const file of files) {
+    let heading = ""
+    for (let i = 0; i < file.lines.length; i++) {
+      const line = file.lines[i]
+      if (line.startsWith("## ")) heading = line.slice(3).trim()
+      const low = line.toLowerCase()
+      const matched = terms.filter((t) => low.includes(t))
+      const exact = phrase.length >= 4 && low.includes(phrase)
+      if (!matched.length && !exact) continue
+      let score = matched.reduce((sum, t) => sum + weight(t), 0) + (exact ? 25 : 0)
+      score += matched.filter((t) => file.title.includes(t) || file.tldr.includes(t)).length * 8
+      score += matched.filter((t) => heading.toLowerCase().includes(t)).length * 3
+      if (line.startsWith("<!--")) score -= 20
+      hits.push({
+        file,
+        line: i + 1,
+        heading,
+        text: line.trim().slice(0, 300),
+        score,
+      })
+    }
+  }
+
+  hits.sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.file.kind - b.file.kind ||
+      a.file.rel.localeCompare(b.file.rel) ||
+      a.line - b.line,
+  )
+
+  const top = []
+  const perFile = new Map()
+  for (const hit of hits) {
+    const count = perFile.get(hit.file.rel) || 0
+    if (count >= 4) continue
+    perFile.set(hit.file.rel, count + 1)
+    top.push(hit)
+    if (top.length >= 25) break
+  }
+  return top.length
+    ? top
+        .map(
+          (h) =>
+            `${h.file.rel}:${h.line}: ` +
+            `${h.heading ? `[${h.heading}] ` : ""}${h.text}`,
+        )
+        .join("\n")
+    : `По запросу «${raw}» ничего не найдено.`
 }
 
 function memoryStats() {
