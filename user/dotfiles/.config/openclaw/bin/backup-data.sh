@@ -44,6 +44,10 @@ paths=()
 for p in \
   .local/share/opencode/memory \
   .local/share/opencode/snapshot \
+  .local/share/opencode/workspace/scripts \
+  .local/share/opencode/michael-profile.md \
+  .local/state/opencode/backup-data.sh \
+  AGENTS.md \
   .config/opencode/opencode.jsonc \
   .config/opencode/cli.json
 do
