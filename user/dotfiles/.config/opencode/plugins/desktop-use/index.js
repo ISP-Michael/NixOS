@@ -56,6 +56,24 @@ function requireTool(name) {
   return path
 }
 
+function sessionEnv() {
+  const env = { ...process.env }
+  if (!env.XDG_RUNTIME_DIR) env.XDG_RUNTIME_DIR = `/run/user/${process.getuid?.() ?? 1000}`
+  try {
+    if (!env.HYPRLAND_INSTANCE_SIGNATURE) {
+      const hypr = readdirSync(join(env.XDG_RUNTIME_DIR, "hypr")).filter(Boolean).sort()[0]
+      if (hypr) env.HYPRLAND_INSTANCE_SIGNATURE = hypr
+    }
+  } catch {}
+  try {
+    if (!env.WAYLAND_DISPLAY) {
+      const wl = readdirSync(env.XDG_RUNTIME_DIR).find((n) => /^wayland-\d+$/.test(n))
+      if (wl) env.WAYLAND_DISPLAY = wl
+    }
+  } catch {}
+  return env
+}
+
 function runCmd(cmd, args, options = {}) {
   const { input, timeout = 5000, signal, maxBytes = 4 * 1024 * 1024 } = options
   return new Promise((resolve, reject) => {
@@ -63,7 +81,7 @@ function runCmd(cmd, args, options = {}) {
     try {
       child = spawn(cmd, args, {
         stdio: ["pipe", "pipe", "pipe"],
-        env: process.env,
+        env: sessionEnv(),
         shell: false,
       })
     } catch (error) {
