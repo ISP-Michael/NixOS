@@ -54,6 +54,7 @@ for p in \
   .config/systemd/user/opencode-update.timer \
   AGENTS.md \
   .config/opencode/opencode.jsonc \
+  .config/opencode/ensemble.json \
   .config/opencode/cli.json
 do
   [ -e "$p" ] && paths+=("$p")
