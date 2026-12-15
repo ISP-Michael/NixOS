@@ -47,6 +47,7 @@
         distant
         docker-compose-language-service
         dotnetCorePackages.sdk_10_0-bin
+        dotool
         dpkg
         dua
         dust

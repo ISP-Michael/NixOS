@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -28,6 +29,15 @@ in
 
   systemd = {
     services = {
+      # Контейнеру для старта не нужен network-online.target: он только
+      # слушает 127.0.0.1:8888. Без этого Docker/oci держал graphical.target.
+      "docker-searxng" = {
+        after = lib.mkForce [
+          "docker.service"
+          "docker.socket"
+        ];
+        wants = lib.mkForce [ ];
+      };
       searxng-update = {
         description = "Pull latest SearXNG image and restart if changed";
         requires = [

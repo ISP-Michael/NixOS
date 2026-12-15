@@ -1,5 +1,7 @@
 let
-  avoid = "(systemd|sshd|Xorg|Hyprland|Xwayland|opencode|wine)";
+  # opencode намеренно не защищаем: при реальном OOM его можно убить,
+  # если тяжёлая агентская задача кладёт систему. systemd/sshd/графику не трогать.
+  avoid = "(systemd|sshd|Xorg|Hyprland|Xwayland|wine)";
 in
 {
   services = {

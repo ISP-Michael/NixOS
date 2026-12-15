@@ -45,8 +45,13 @@ for p in \
   .local/share/opencode/memory \
   .local/share/opencode/snapshot \
   .local/share/opencode/workspace/scripts \
+  .local/share/opencode/workspace/ops \
   .local/share/opencode/michael-profile.md \
   .local/state/opencode/backup-data.sh \
+  .config/systemd/user/opencode-backup.service \
+  .config/systemd/user/opencode-backup.timer \
+  .config/systemd/user/opencode-update.service \
+  .config/systemd/user/opencode-update.timer \
   AGENTS.md \
   .config/opencode/opencode.jsonc \
   .config/opencode/cli.json
@@ -73,8 +78,15 @@ if [ -f "$TMPD/opencode.db" ]; then
     --stdin-filename opencode.db < "$TMPD/opencode.db"
 fi
 
+# Раз в месяц проверяем целостность части репозитория (не весь: 900+ МБ).
+if [ "$(date +%d)" = "01" ]; then
+  echo "restic check --read-data-subset=10%"
+  restic check --read-data-subset=10%
+fi
+
 restic forget \
   --host "$HOST" \
+  --group-by host,tags \
   --keep-daily 7 \
   --keep-weekly 4 \
   --keep-monthly 6 \

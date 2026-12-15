@@ -106,6 +106,32 @@ function human(bytes) {
 
 // --- индекс тем -----------------------------------------------------------
 
+function parseFrontmatter(text) {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)
+  if (!match) return {}
+  const meta = {}
+  for (const line of match[1].split(/\r?\n/)) {
+    const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
+    if (!kv) continue
+    meta[kv[1]] = kv[2].replace(/^["']|["']$/g, "").trim()
+  }
+  return meta
+}
+
+function tldrSummary(text, max = 200) {
+  const section = text.match(/^## TL;DR\s*\n([\s\S]*?)(?=\n## |$)/m)
+  if (!section) return "без TL;DR"
+  const flat = section[1]
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/^- /, "")
+    .trim()
+  if (flat.length <= max) return flat
+  const cut = flat.slice(0, max)
+  const space = cut.lastIndexOf(" ")
+  return (space > max * 0.6 ? cut.slice(0, space) : cut) + "…"
+}
+
 let indexCache = { at: 0, text: "" }
 
 function topicIndex() {
@@ -113,9 +139,9 @@ function topicIndex() {
   const lines = ["## Темы памяти (читать по необходимости)", ""]
   for (const file of listFiles(TOPICS)) {
     const text = readText(join(TOPICS, file))
-    const tldr = text.match(/^## TL;DR\s*\n(?:-\s*)?(.+)$/m)
-    const desc = tldr ? tldr[1].trim().slice(0, 110) : "без TL;DR"
-    lines.push(`- \`topics/${file}\` — ${desc}`)
+    const meta = parseFrontmatter(text)
+    const suffix = meta.status && meta.status !== "active" ? ` (${meta.status})` : ""
+    lines.push(`- \`topics/${file}\` — ${tldrSummary(text)}${suffix}`)
   }
   indexCache = { at: Date.now(), text: lines.join("\n") }
   return indexCache.text
@@ -353,11 +379,21 @@ function searchMemory(query, options = {}) {
   const files = baseFiles.map((file) => {
     const text = readText(file.path)
     const lines = text.split("\n")
+    const meta = parseFrontmatter(text)
     const title = (lines.find((l) => l.startsWith("# ")) || lines[0] || "").toLowerCase()
     const bodyStart = Math.max(0, lines.findIndex((l) => l.startsWith("# ")))
     const tldrSection = text.match(/^## TL;DR\s*\n([\s\S]*?)(?=\n## |$)/m)
     const tldr = (tldrSection ? tldrSection[1] : "").slice(0, 800).toLowerCase()
-    return { ...file, title, tldr, lines, bodyStart }
+    const status = (meta.status || "active").toLowerCase()
+    let expired = false
+    if (meta.verified && meta.ttl_days) {
+      const v = Date.parse(`${meta.verified}T00:00:00Z`)
+      const days = Number(meta.ttl_days)
+      if (Number.isFinite(v) && Number.isFinite(days) && days > 0) {
+        expired = v + days * 86400000 < Date.now()
+      }
+    }
+    return { ...file, title, tldr, lines, bodyStart, status, verified: meta.verified || "", expired }
   })
 
   const df = new Map(terms.map((t) => [t, 0]))
@@ -389,7 +425,12 @@ function searchMemory(query, options = {}) {
       if (!matched.length && !exact) continue
       let score = matched.reduce((sum, t) => sum + weight(t), 0) + (exact ? 25 : 0)
       score += (fileBonus.get(file.rel) || 0) * 0.5
-      score += matched.reduce((s, t) => s + (hasTerm(heading.toLowerCase(), t) ? weight(t) : 0), 0)
+      score += matched.reduce((s, t) => s + (hasTerm(heading.toLowerCase(), t) ? weight(t) * 1.5 : 0), 0)
+      const kindBoost = file.kind === 1 ? 4 : file.kind === 2 ? -2 : file.kind === 3 ? -2 : 0
+      score += kindBoost
+      if (file.kind === 1 && matched.some((t) => hasTerm(file.tldr, t))) score += 3
+      if (file.status !== "active") score *= 0.85
+      if (file.expired) score *= 0.85
       if (line.startsWith("<!--")) score -= 20
       const positions = matched.map((t) => low.indexOf(t)).filter((i) => i >= 0)
       const hitAt = positions.length
@@ -416,20 +457,29 @@ function searchMemory(query, options = {}) {
 
   const top = []
   const perFile = new Map()
+  const perFileCap = Math.max(1, Number(options.perFile) || (options.topicsOnly ? 3 : 2))
   for (const hit of hits) {
     const count = perFile.get(hit.file.rel) || 0
-    if (count >= 4) continue
+    if (count >= perFileCap) continue
     perFile.set(hit.file.rel, count + 1)
     top.push(hit)
     if (top.length >= limit) break
   }
   return top.length
     ? top
-        .map(
-          (h) =>
+        .map((h) => {
+          const marker =
+            h.file.status !== "active"
+              ? h.file.status
+              : h.file.expired
+                ? "устарело"
+                : ""
+          return (
             `${h.file.rel}:${h.line}: ` +
-            `${h.heading ? `[${h.heading}] ` : ""}${h.text}`,
-        )
+            (marker ? `[${marker}] ` : "") +
+            `${h.heading ? `[${h.heading}] ` : ""}${h.text}`
+          )
+        })
         .join("\n")
     : `По запросу «${raw}» ничего не найдено.`
 }
@@ -449,9 +499,25 @@ function memoryStats() {
   ].join("\n")
 }
 
+function recordMiss(query) {
+  try {
+    const q = String(query || "").trim().replace(/\s+/g, " ").slice(0, 160)
+    if (q.length < 3) return
+    const file = join(MEM, "misses.md")
+    const d = new Date()
+    const stamp = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
+    if (!existsSync(file)) writeText(file, "# Промахи поиска\n\n")
+    appendFileSync(file, `- ${stamp} — ${q}\n`, "utf8")
+  } catch {}
+}
+
 function runMemory(input) {
   const action = String(input?.action || "").trim()
-  if (action === "search") return searchMemory(input.query)
+  if (action === "search") {
+    const result = searchMemory(input.query, { includeArchive: Boolean(input.includeArchive) })
+    if (typeof result === "string" && result.startsWith("По запросу")) recordMiss(input.query)
+    return result
+  }
   if (action === "read") {
     const path = safeMemoryPath(input.path)
     if (!path) return "Путь должен быть внутри memory/ (например topics/nixos.md)."
@@ -553,17 +619,6 @@ function buildHeader() {
     "",
     recentJournal(),
     "",
-    "## Правила памяти",
-    "",
-    "1. Новый **постоянный** факт — кратко в ядро (если нужен в каждой сессии) или в тему",
-    "   `memory/topics/<тема>.md` (если это деталь). Запись о сделанной работе — в журнал",
-    "   через `memory` (`action: journal`). Не дублируй то, что уже есть.",
-    "2. Секреты (пароли, токены) в память не писать. Пароль сервиса OpenCode — в",
-    "   `~/.local/state/opencode/service.json`.",
-    "3. Подробности не грузи в контекст целиком: сначала `memory` → `search`, потом `read`.",
-    "4. Версии ПО и устройство сначала проверь командой, потом записывай.",
-    "5. Ядро держи ≤ 32 КБ; всё лишнее — в темы. Автоочистка работает сама.",
-    "",
   ]
   return sections.filter((s) => s !== null).join("\n")
 }
@@ -596,6 +651,10 @@ export default Plugin.define({
               description: "Что сделать",
             },
             query: { type: "string", description: "Строка поиска для action=search" },
+            includeArchive: {
+              type: "boolean",
+              description: "Искать также в archive/ (по умолчанию архив не ищется)",
+            },
             path: {
               type: "string",
               description: "Путь внутри memory/, например topics/nixos.md или journal/2026-10.md",
