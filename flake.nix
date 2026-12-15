@@ -43,6 +43,10 @@
         };
       };
     };
+    hypruse = {
+      url = "github:IlyasKhallouki/hypruse/v0.16.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {

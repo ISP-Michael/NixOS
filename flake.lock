@@ -103,6 +103,27 @@
         "type": "github"
       }
     },
+    "hypruse": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796062277,
+        "narHash": "sha256-1MibWLJKheeOmVlkqXqH0+aeuRCIM1EELwzWt9cvI9w=",
+        "owner": "IlyasKhallouki",
+        "repo": "hypruse",
+        "rev": "f9ca661be1bc652d9e83de009a7b3bb982a06256",
+        "type": "github"
+      },
+      "original": {
+        "owner": "IlyasKhallouki",
+        "ref": "v0.16.1",
+        "repo": "hypruse",
+        "type": "github"
+      }
+    },
     "libnbtplusplus": {
       "flake": false,
       "locked": {
@@ -244,6 +265,7 @@
         "disko": "disko",
         "freesmlauncher": "freesmlauncher",
         "home-manager": "home-manager",
+        "hypruse": "hypruse",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nixpkgs": "nixpkgs_3",
         "nur": "nur",

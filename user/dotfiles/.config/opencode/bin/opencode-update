@@ -14,6 +14,11 @@ LATEST="$(curl -fsSL --max-time 20 'https://api.github.com/repos/anomalyco/openc
 
 echo "current=$CURRENT latest=$LATEST"
 [ -n "$LATEST" ] || { echo "latest tag not found"; exit 0; }
+PIN="$(sed -n 's/^[[:space:]]*version = "\([^"]*\)";.*/\1/p' /etc/nixos/user/packages/opencode-desktop.nix 2>/dev/null | head -1)"
+if [ -n "$PIN" ] && [ "$LATEST" != "$PIN" ]; then
+  echo "latest=$LATEST, desktop pin=$PIN: skip (update pin in /etc/nixos first)"
+  exit 0
+fi
 [ "$CURRENT" = "$LATEST" ] && { echo "already up to date"; exit 0; }
 
 "$HOME/.opencode/bin/opencode" upgrade "$LATEST" --method curl

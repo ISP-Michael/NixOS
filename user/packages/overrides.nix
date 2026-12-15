@@ -7,6 +7,7 @@
 let
   zen = inputs.zen-browser.packages.${system}.default;
   freesmlauncher = inputs.freesmlauncher.packages.${system}.freesmlauncher;
+  hypruse = inputs.hypruse.packages.${system}.hypruse;
 
   # nixpkgs 26.11.20261020: pywal16 задаёт makeWrapperArgs одной строкой, а новый
   # make-shell-wrapper читает аргументы по одному и падает с
@@ -97,6 +98,7 @@ in
     packages = [
       zen
       freesmlauncher
+      hypruse
       pywal16
       telegram-portal
       neovim-nightly

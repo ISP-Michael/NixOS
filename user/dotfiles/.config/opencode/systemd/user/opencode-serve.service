@@ -8,7 +8,7 @@ WorkingDirectory=/home/Michael
 Environment=LANG=en_US.UTF-8
 ExecStart=/home/Michael/.opencode/bin/opencode serve --service
 Restart=on-failure
-RestartSec=5
+RestartSec=2
 Nice=5
 
 [Install]

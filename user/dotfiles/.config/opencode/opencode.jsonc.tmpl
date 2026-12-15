@@ -11,10 +11,180 @@
     "@HOME@/.config/opencode/plugins/memory-sync",
     "@HOME@/.config/opencode/plugins/log-sanitizer",
     "@HOME@/.config/opencode/plugins/searxng-search",
+    "@HOME@/.config/opencode/plugins/desktop-use",
+    "@HOME@/.config/opencode/plugins/android-use",
     "@hueyexe/opencode-ensemble@0.20.0"
   ],
+  "mcp": {
+    "servers": {
+      "hypruse": {
+        "type": "local",
+        "command": [
+          "@PROFILE@/bin/hypruse"
+        ],
+        "cwd": "@HOME@",
+        "environment": {
+          "HYPRUSE_READONLY": "1",
+          "HYPRUSE_SCREENSHOT_MODE": "file",
+          "HYPRUSE_JOURNAL": "1",
+          "HYPRUSE_MARK": "1",
+          "HYPRUSE_BACKGROUND": "1",
+          "HYPRUSE_STRICT": "1",
+          "HYPRUSE_AUTH_GUARD": "strict",
+          "HYPRUSE_LAUNCH_A11Y": "1"
+        },
+        "codemode": false,
+        "pool": true,
+        "timeout": {
+          "startup": 20000,
+          "execution": 120000
+        }
+      }
+    }
+  },
   "websearch": {
     "provider": "searxng"
-  }
-
+  },
+  "permissions": [
+    {
+      "action": "hypruse_desktop",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "hypruse_screenshot",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "hypruse_zoom",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "hypruse_ui",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "hypruse_marks",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "hypruse_binds",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "hypruse_wait_for",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "hypruse_pointer",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "hypruse_keyboard",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "hypruse_click_ui",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "hypruse_hypr",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "hypruse_launch",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "hypruse_sequence",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "hypruse_use_bind",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "hypruse_clipboard",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "android",
+      "resource": "tap:*",
+      "effect": "ask"
+    },
+    {
+      "action": "android",
+      "resource": "type:*",
+      "effect": "ask"
+    },
+    {
+      "action": "android",
+      "resource": "key:*",
+      "effect": "ask"
+    },
+    {
+      "action": "android",
+      "resource": "swipe:*",
+      "effect": "ask"
+    },
+    {
+      "action": "android",
+      "resource": "screenshot:*",
+      "effect": "ask"
+    },
+    {
+      "action": "android",
+      "resource": "app:start:*",
+      "effect": "ask"
+    },
+    {
+      "action": "android",
+      "resource": "app:install:*",
+      "effect": "ask"
+    },
+    {
+      "action": "desktop.click",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "desktop.type",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "desktop.key",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "desktop.launch",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "desktop.move",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "desktop.scroll",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ]
 }

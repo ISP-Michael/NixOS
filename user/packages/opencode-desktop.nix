@@ -42,7 +42,7 @@
 }:
 
 let
-  version = "2.5.0";
+  version = "2.5.1";
   runtimeLibs = [
     alsa-lib
     at-spi2-atk
@@ -84,7 +84,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-desktop-linux-amd64.deb";
-    sha256 = "fc2bc59dd0522fda40974af7128291553f97ae44eee9a1d5c006f14f236eeec2";
+    sha256 = "9c0b7bb8da25c628a7dec41779d242b0fc330a6577238e29d382eb636324d3f2";
   };
 
   nativeBuildInputs = [
